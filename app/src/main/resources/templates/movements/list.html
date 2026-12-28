@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stok Hareketleri')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="container-fluid px-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Stok Hareket Geçmişi</h4>
+            <a th:href="@{/movements/operation}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Yeni İşlem</a>
+        </div>
+
+        <form th:action="@{/movements}" method="get" class="row g-2 mb-3">
+            <div class="col-md-3">
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Ürün veya kullanıcı ara...">
+            </div>
+            <div class="col-md-2">
+                <select name="warehouseId" class="form-select">
+                    <option value="">Tüm Depolar</option>
+                    <option th:each="w : ${warehouses}" th:value="${w.warehouseId}" th:text="${w.warehouseName}"
+                            th:selected="${w.warehouseId == selectedWarehouseId}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="movementType" class="form-select">
+                    <option value="">Tüm Türler</option>
+                    <option value="IN" th:selected="${selectedMovementType == 'IN'}">GİRİŞ (IN)</option>
+                    <option value="OUT" th:selected="${selectedMovementType == 'OUT'}">ÇIKIŞ (OUT)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="startDate" th:value="${startDate}" class="form-control">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <input type="date" name="endDate" th:value="${endDate}" class="form-control">
+                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
+                <a th:href="@{/movements}" class="btn btn-outline-secondary">Sıfırla</a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Ürün</th>
+                    <th>Depo</th>
+                    <th>Tür</th>
+                    <th>Miktar</th>
+                    <th>Tedarikçi</th>
+                    <th>İşlemi Yapan</th>
+                    <th>Not</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${movements}">
+                    <td class="small" th:text="${#temporals.format(m.movementDate, 'dd.MM.yyyy HH:mm')}"></td>
+                    <td class="fw-semibold" th:text="${m.product.productName}"></td>
+                    <td th:text="${m.warehouse.warehouseName}"></td>
+                    <td>
+                        <span th:if="${m.movementType == 'IN'}" class="badge bg-success">GİRİŞ</span>
+                        <span th:if="${m.movementType == 'OUT'}" class="badge bg-danger">ÇIKIŞ</span>
+                    </td>
+                    <td class="fw-bold" th:text="${m.quantity}"></td>
+                    <td th:text="${m.supplier != null ? m.supplier.supplierName : '-'}"></td>
+                    <td th:text="${m.user.fullName}"></td>
+                    <td class="small text-muted" th:text="${m.note}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

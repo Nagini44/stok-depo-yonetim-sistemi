@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ana Panel')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container-fluid px-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card p-3 border-start border-primary border-4">
+                <div class="text-muted small">Toplam Ürün Çeşidi</div>
+                <div class="fs-2 fw-bold text-primary" th:text="${totalProducts}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 border-start border-success border-4">
+                <div class="text-muted small">Aktif Depo Sayısı</div>
+                <div class="fs-2 fw-bold text-success" th:text="${totalWarehouses}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 border-start border-danger border-4">
+                <div class="text-muted small">Kritik Stok Uyarıları</div>
+                <div class="fs-2 fw-bold text-danger" th:text="${lowStockCount}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card p-3 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Aktif Kritik Stok Uyarıları</h5>
+                <div th:if="${#lists.isEmpty(openAlerts)}" class="text-muted small">
+                    Tüm ürünlerin stok seviyeleri güvenli aralıktadır.
+                </div>
+                <ul class="list-group list-group-flush" th:if="${!#lists.isEmpty(openAlerts)}">
+                    <li class="list-group-item px-0" th:each="a : ${openAlerts}">
+                        <div class="fw-semibold text-danger" th:text="${a.product.productName + ' (' + a.warehouse.warehouseName + ')'}"></div>
+                        <div class="small text-muted" th:text="${a.alertMessage}"></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>Son Stok Hareketleri</h5>
+                    <a th:href="@{/movements/operation}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i>Stok Giriş / Çıkış
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Ürün</th>
+                            <th>Depo</th>
+                            <th>Tür</th>
+                            <th>Miktar</th>
+                            <th>İşlemi Yapan</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${recentMovements}">
+                            <td class="small" th:text="${#temporals.format(m.movementDate, 'dd.MM.yyyy HH:mm')}"></td>
+                            <td th:text="${m.product.productName}"></td>
+                            <td th:text="${m.warehouse.warehouseName}"></td>
+                            <td>
+                                <span th:if="${m.movementType == 'IN'}" class="badge bg-success">GİRİŞ</span>
+                                <span th:if="${m.movementType == 'OUT'}" class="badge bg-danger">ÇIKIŞ</span>
+                            </td>
+                            <td class="fw-bold" th:text="${m.quantity}"></td>
+                            <td class="small" th:text="${m.user.fullName}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

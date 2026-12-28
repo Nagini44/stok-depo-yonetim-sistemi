@@ -1,0 +1,21 @@
+# Maven / Java build çıktıları
+app/target/
+*.class
+*.jar
+*.war
+
+# IntelliJ IDEA dosyaları
+.idea/
+*.iml
+out/
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+
+# Yerel ders dokümanları ve rapor taslakları
+*.docx
+stok_depo_yonetim_sistemi_proje_taslagi.md
+PROJE_RAPOR_ICERIGI.md
+KURULUM_VE_CALISTIRMA.md
+

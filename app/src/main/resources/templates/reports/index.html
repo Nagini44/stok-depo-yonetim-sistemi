@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Raporlar')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="container-fluid px-4">
+    <h4 class="fw-bold mb-3"><i class="bi bi-graph-up me-2 text-primary"></i>Sistem Raporları ve Uyarılar</h4>
+
+    <div class="card p-4 mb-4">
+        <h5 class="fw-bold text-danger mb-3"><i class="bi bi-exclamation-triangle me-2"></i>Minimum Stok Seviyesinin Altındaki Ürünler</h5>
+        <table class="table table-sm table-hover">
+            <thead>
+            <tr>
+                <th>Depo</th>
+                <th>Ürün</th>
+                <th>Mevcut Miktar</th>
+                <th>Minimum Seviye</th>
+                <th>Eksik Miktar</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${lowStocks}" class="table-danger">
+                <td th:text="${s.warehouse.warehouseName}"></td>
+                <td th:text="${s.product.productName}"></td>
+                <td class="fw-bold" th:text="${s.quantity}"></td>
+                <td th:text="${s.minimumStock}"></td>
+                <td class="fw-bold text-danger" th:text="${s.minimumStock - s.quantity}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(lowStocks)}">
+                <td colspan="5" class="text-center text-muted">Kritik seviyenin altında ürün bulunmuyor.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-bell me-2 text-warning"></i>Kritik Stok Uyarı Geçmişi</h5>
+        <table class="table table-sm table-hover">
+            <thead>
+            <tr>
+                <th>Oluşturulma</th>
+                <th>Ürün</th>
+                <th>Depo</th>
+                <th>Mesaj</th>
+                <th>Durum</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${alerts}">
+                <td class="small" th:text="${#temporals.format(a.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                <td th:text="${a.product.productName}"></td>
+                <td th:text="${a.warehouse.warehouseName}"></td>
+                <td class="small" th:text="${a.alertMessage}"></td>
+                <td>
+                    <span th:if="${a.isResolved}" class="badge bg-success">Çözüldü</span>
+                    <span th:unless="${a.isResolved}" class="badge bg-warning text-dark">Açık</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

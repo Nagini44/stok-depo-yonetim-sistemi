@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stok Durumu')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="container-fluid px-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0"><i class="bi bi-clipboard-data me-2 text-primary"></i>Depo Bazlı Stok Durumu</h4>
+            <a th:href="@{/movements/operation}" class="btn btn-primary"><i class="bi bi-arrow-left-right me-1"></i>Stok Giriş / Çıkış</a>
+        </div>
+
+        <form th:action="@{/stocks}" method="get" class="row g-2 mb-3">
+            <div class="col-md-5">
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Ürün adı veya barkod ile ara...">
+            </div>
+            <div class="col-md-4">
+                <select name="warehouseId" class="form-select">
+                    <option value="">Tüm Depolar</option>
+                    <option th:each="w : ${warehouses}" th:value="${w.warehouseId}" th:text="${w.warehouseName}"
+                            th:selected="${w.warehouseId == selectedWarehouseId}"></option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1"><i class="bi bi-search me-1"></i>Ara</button>
+                <a th:href="@{/stocks}" class="btn btn-outline-secondary">Temizle</a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                <tr>
+                    <th>Depo</th>
+                    <th>Barkod</th>
+                    <th>Ürün</th>
+                    <th>Mevcut Miktar</th>
+                    <th>Minimum Stok</th>
+                    <th>Durum</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${stocks}" th:classappend="${s.lowStock ? 'table-danger' : ''}">
+                    <td class="fw-semibold" th:text="${s.warehouse.warehouseName}"></td>
+                    <td><code th:text="${s.product.barcode}"></code></td>
+                    <td th:text="${s.product.productName}"></td>
+                    <td class="fw-bold fs-5" th:text="${s.quantity}"></td>
+                    <td>
+                        <form th:action="@{/stocks/{id}/min-stock(id=${s.stockId})}" method="post" class="d-flex gap-1" style="max-width: 150px;">
+                            <input type="number" name="minimumStock" th:value="${s.minimumStock}" min="0" class="form-control form-control-sm">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="Güncelle"><i class="bi bi-check"></i></button>
+                        </form>
+                    </td>
+                    <td>
+                        <span th:if="${s.lowStock}" class="badge bg-danger"><i class="bi bi-exclamation-triangle me-1"></i>Kritik</span>
+                        <span th:unless="${s.lowStock}" class="badge bg-success">Normal</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

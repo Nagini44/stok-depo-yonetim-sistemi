@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stok Giriş / Çıkış')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<div class="container-fluid px-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card p-4 border-top border-success border-4">
+                <h4 class="fw-bold text-success mb-3"><i class="bi bi-box-arrow-in-down me-2"></i>Stok Girişi</h4>
+                <form th:action="@{/movements/entry}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ürün</label>
+                        <select name="productId" class="form-select" required>
+                            <option value="">Ürün seçiniz...</option>
+                            <option th:each="p : ${products}" th:value="${p.productId}" th:text="${p.productName + ' (' + p.barcode + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Depo</label>
+                        <select name="warehouseId" class="form-select" required>
+                            <option value="">Depo seçiniz...</option>
+                            <option th:each="w : ${warehouses}" th:value="${w.warehouseId}" th:text="${w.warehouseName}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tedarikçi</label>
+                        <select name="supplierId" class="form-select">
+                            <option value="">Opsiyonel...</option>
+                            <option th:each="s : ${suppliers}" th:value="${s.supplierId}" th:text="${s.supplierName}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Miktar</label>
+                        <input type="number" name="quantity" min="1" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Açıklama / Not</label>
+                        <input type="text" name="note" class="form-control" placeholder="Örn: Aylık tedarik alımı">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 fw-semibold">
+                        <i class="bi bi-plus-circle me-1"></i>Stok Girişini Kaydet
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card p-4 border-top border-danger border-4">
+                <h4 class="fw-bold text-danger mb-3"><i class="bi bi-box-arrow-up me-2"></i>Stok Çıkışı</h4>
+                <form th:action="@{/movements/exit}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ürün</label>
+                        <select name="productId" class="form-select" required>
+                            <option value="">Ürün seçiniz...</option>
+                            <option th:each="p : ${products}" th:value="${p.productId}" th:text="${p.productName + ' (' + p.barcode + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Depo</label>
+                        <select name="warehouseId" class="form-select" required>
+                            <option value="">Depo seçiniz...</option>
+                            <option th:each="w : ${warehouses}" th:value="${w.warehouseId}" th:text="${w.warehouseName}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Miktar</label>
+                        <input type="number" name="quantity" min="1" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Açıklama / Not</label>
+                        <input type="text" name="note" class="form-control" placeholder="Örn: Müşteri sevkiyatı">
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100 fw-semibold">
+                        <i class="bi bi-dash-circle me-1"></i>Stok Çıkışını Kaydet
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
