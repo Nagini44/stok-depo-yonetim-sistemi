@@ -1,18 +1,31 @@
 package com.stokdepo.repository;
 
 import com.stokdepo.entity.Product;
+import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import java.util.ArrayList;
 import java.util.List;
 
-public interface ProductRepository extends JpaRepository<Product, Integer> {
+public interface ProductRepository extends JpaRepository<Product, Integer>, JpaSpecificationExecutor<Product> {
 
-    @Query("SELECT p FROM Product p WHERE " +
-           "(:keyword IS NULL OR :keyword = '' OR " +
-           " LOWER(p.productName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           " LOWER(p.barcode) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-           "AND (:categoryId IS NULL OR p.category.categoryId = :categoryId) " +
-           "ORDER BY p.productId DESC")
-    List<Product> searchProducts(@Param("keyword") String keyword, @Param("categoryId") Integer categoryId);
+    default List<Product> searchProducts(String keyword, Integer categoryId) {
+        Specification<Product> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (keyword != null && !keyword.isBlank()) {
+                String pattern = "%" + keyword.trim().toLowerCase() + "%";
+                predicates.add(cb.or(
+                    cb.like(cb.lower(root.get("productName")), pattern),
+                    cb.like(cb.lower(root.get("barcode")), pattern)
+                ));
+            }
+            if (categoryId != null) {
+                predicates.add(cb.equal(root.get("category").get("categoryId"), categoryId));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        return findAll(spec, Sort.by(Sort.Direction.DESC, "productId"));
+    }
 }
