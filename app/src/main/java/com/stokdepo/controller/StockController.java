@@ -63,12 +63,15 @@ public class StockController {
             ra.addFlashAttribute("error", "Minimum stok 0'dan küçük olamaz.");
             return "redirect:/stocks";
         }
-        stockRepository.findById(id).ifPresent(stock -> {
-            stock.setMinimumStock(minimumStock);
-            stock.setUpdatedAt(LocalDateTime.now());
-            stockRepository.save(stock);
+        try {
+            var dbLogs = movementService.updateMinimumStock(id, minimumStock);
             ra.addFlashAttribute("success", "Minimum stok seviyesi güncellendi.");
-        });
+            if (!dbLogs.isEmpty()) {
+                ra.addFlashAttribute("dbLogs", dbLogs);
+            }
+        } catch (Exception ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
         return "redirect:/stocks";
     }
 
@@ -111,10 +114,14 @@ public class StockController {
         try {
             User currentUser = userRepository.findByEmail(authentication.getName())
                     .orElseThrow(() -> new IllegalStateException("Oturum kullanıcısı bulunamadı."));
-            movementService.recordStockEntry(productId, warehouseId, currentUser.getUserId(), supplierId, quantity, note);
+            var dbLogs = movementService.recordStockEntry(productId, warehouseId, currentUser.getUserId(), supplierId, quantity, note);
             ra.addFlashAttribute("success", "Stok girişi başarıyla kaydedildi.");
+            if (!dbLogs.isEmpty()) {
+                ra.addFlashAttribute("dbLogs", dbLogs);
+            }
         } catch (Exception ex) {
             ra.addFlashAttribute("error", ex.getMessage());
+            ra.addFlashAttribute("dbLogs", java.util.List.of("[PROCEDURE] sp_stock_entry çalıştı -> İŞLEM ENGELLENDİ: " + ex.getMessage()));
         }
         return "redirect:/movements";
     }
@@ -129,10 +136,14 @@ public class StockController {
         try {
             User currentUser = userRepository.findByEmail(authentication.getName())
                     .orElseThrow(() -> new IllegalStateException("Oturum kullanıcısı bulunamadı."));
-            movementService.recordStockExit(productId, warehouseId, currentUser.getUserId(), quantity, note);
+            var dbLogs = movementService.recordStockExit(productId, warehouseId, currentUser.getUserId(), quantity, note);
             ra.addFlashAttribute("success", "Stok çıkışı başarıyla kaydedildi.");
+            if (!dbLogs.isEmpty()) {
+                ra.addFlashAttribute("dbLogs", dbLogs);
+            }
         } catch (Exception ex) {
             ra.addFlashAttribute("error", ex.getMessage());
+            ra.addFlashAttribute("dbLogs", java.util.List.of("[PROCEDURE] sp_stock_exit çalıştı -> İŞLEM ENGELLENDİ: " + ex.getMessage()));
         }
         return "redirect:/movements";
     }

@@ -65,6 +65,23 @@
         <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
+    <div th:if="${dbLogs != null and !#lists.isEmpty(dbLogs)}"
+         class="alert alert-dark border border-info border-2 alert-dismissible fade show shadow-sm"
+         role="alert" style="background-color:#0f172a; color:#e2e8f0;">
+        <div class="d-flex align-items-center mb-2">
+            <i class="bi bi-terminal-fill text-info me-2 fs-5"></i>
+            <strong class="text-info">PostgreSQL Veritabanı Günlüğü (Çalışan Procedure &amp; Trigger Logları)</strong>
+        </div>
+        <div class="font-monospace small" style="line-height:1.6;">
+            <div th:each="logLine, stat : ${dbLogs}" class="py-1 border-top border-secondary border-opacity-25">
+                <span class="badge bg-secondary me-2" th:text="${stat.count}">1</span>
+                <span th:if="${#strings.startsWith(logLine, '[PROCEDURE]')}" class="text-info fw-semibold" th:text="${logLine}"></span>
+                <span th:if="${#strings.startsWith(logLine, '[TRIGGER]')}" class="text-warning fw-semibold" th:text="${logLine}"></span>
+                <span th:if="${!#strings.startsWith(logLine, '[PROCEDURE]') and !#strings.startsWith(logLine, '[TRIGGER]')}" th:text="${logLine}"></span>
+            </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+    </div>
 </div>
 
 <div th:fragment="scripts">

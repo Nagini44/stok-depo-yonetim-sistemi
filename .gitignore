@@ -15,6 +15,8 @@ Thumbs.db
 
 # Yerel ders dokümanları ve rapor taslakları
 *.docx
+*.pdf
+rapor_gorselleri/
 stok_depo_yonetim_sistemi_proje_taslagi.md
 PROJE_RAPOR_ICERIGI.md
 KURULUM_VE_CALISTIRMA.md

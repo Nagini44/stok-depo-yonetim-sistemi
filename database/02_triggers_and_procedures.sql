@@ -9,6 +9,9 @@ DECLARE
     v_current_qty INT;
 BEGIN
     IF NEW.movement_type = 'IN' THEN
+        RAISE NOTICE '[TRIGGER] trg_update_stock_on_movement (AFTER INSERT ON stock_movements) çalıştı -> Ürün ID: %, Depo ID: %, Stok +% artırılıyor.',
+            NEW.product_id, NEW.warehouse_id, NEW.quantity;
+
         INSERT INTO stocks (product_id, warehouse_id, quantity, minimum_stock, updated_at)
         VALUES (NEW.product_id, NEW.warehouse_id, NEW.quantity, 10, CURRENT_TIMESTAMP)
         ON CONFLICT (product_id, warehouse_id)
@@ -26,6 +29,9 @@ BEGIN
             RAISE EXCEPTION 'Yetersiz stok! Mevcut miktar: %, talep edilen çıkış: %',
                 COALESCE(v_current_qty, 0), NEW.quantity;
         END IF;
+
+        RAISE NOTICE '[TRIGGER] trg_update_stock_on_movement (AFTER INSERT ON stock_movements) çalıştı -> Ürün ID: %, Depo ID: %, Stok -% düşürülüyor (Önceki: %, Yeni: %).',
+            NEW.product_id, NEW.warehouse_id, NEW.quantity, v_current_qty, (v_current_qty - NEW.quantity);
 
         UPDATE stocks
         SET quantity   = quantity - NEW.quantity,
@@ -74,6 +80,8 @@ BEGIN
                        v_product_name, v_warehouse_name, NEW.minimum_stock, NEW.quantity),
                 FALSE
             );
+            RAISE NOTICE '[TRIGGER] trg_check_min_stock (AFTER INSERT/UPDATE ON stocks) çalıştı -> % (%): Yeni kritik stok uyarısı OLUŞTURULDU (% < %).',
+                v_product_name, v_warehouse_name, NEW.quantity, NEW.minimum_stock;
         ELSE
             UPDATE stock_alerts
             SET current_quantity = NEW.quantity,
@@ -81,6 +89,8 @@ BEGIN
                 alert_message    = FORMAT('%s ürünü %s deposunda kritik seviyenin (%s) altına düştü. Mevcut: %s',
                                           v_product_name, v_warehouse_name, NEW.minimum_stock, NEW.quantity)
             WHERE alert_id = v_open_alert_id;
+            RAISE NOTICE '[TRIGGER] trg_check_min_stock (AFTER INSERT/UPDATE ON stocks) çalıştı -> % (%): Mevcut kritik stok uyarısı GÜNCELLENDİ (% < %).',
+                v_product_name, v_warehouse_name, NEW.quantity, NEW.minimum_stock;
         END IF;
     ELSE
         IF v_open_alert_id IS NOT NULL THEN
@@ -89,6 +99,11 @@ BEGIN
                 current_quantity = NEW.quantity,
                 resolved_at      = CURRENT_TIMESTAMP
             WHERE alert_id = v_open_alert_id;
+            RAISE NOTICE '[TRIGGER] trg_check_min_stock (AFTER INSERT/UPDATE ON stocks) çalıştı -> % (%): Açık kritik stok uyarısı otomatik ÇÖZÜLDÜ (% >= %).',
+                v_product_name, v_warehouse_name, NEW.quantity, NEW.minimum_stock;
+        ELSE
+            RAISE NOTICE '[TRIGGER] trg_check_min_stock (AFTER INSERT/UPDATE ON stocks) çalıştı -> % (%): Stok seviyesi güvenli (% >= %).',
+                v_product_name, v_warehouse_name, NEW.quantity, NEW.minimum_stock;
         END IF;
     END IF;
 
@@ -135,6 +150,9 @@ BEGIN
         RAISE EXCEPTION 'Tedarikçi bulunamadı (ID: %).', p_supplier_id;
     END IF;
 
+    RAISE NOTICE '[PROCEDURE] sp_stock_entry çalıştı -> Ürün ID: %, Depo ID: %, Miktar: +%, Kullanıcı ID: %',
+        p_product_id, p_warehouse_id, p_quantity, p_user_id;
+
     INSERT INTO stock_movements (
         product_id, warehouse_id, user_id, supplier_id,
         movement_type, quantity, note, movement_date
@@ -171,6 +189,9 @@ BEGIN
         RAISE EXCEPTION 'Yetersiz stok! Mevcut miktar: %, istenen çıkış: %',
             COALESCE(v_available, 0), p_quantity;
     END IF;
+
+    RAISE NOTICE '[PROCEDURE] sp_stock_exit çalıştı -> Ürün ID: %, Depo ID: %, Miktar: -%, Kullanıcı ID: %',
+        p_product_id, p_warehouse_id, p_quantity, p_user_id;
 
     INSERT INTO stock_movements (
         product_id, warehouse_id, user_id, supplier_id,
